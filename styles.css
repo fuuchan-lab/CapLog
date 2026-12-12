@@ -1306,6 +1306,57 @@ h1 {
   color: #c0453c;
 }
 
+/* Google ドライブとのやり取りやファイル作りを待つ間に、画面の上に出す砂時計とメッセージ（画面やシートより手前に出す） */
+.loading-banner {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 32px), 440px);
+  margin: 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--panel-accent-line);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: default;
+  z-index: 1300;
+}
+
+.loading-banner[hidden] {
+  display: none;
+}
+
+.hourglass {
+  display: inline-block;
+  flex: none;
+  font-size: 1.2rem;
+  animation: hourglass-turn 1.6s ease-in-out infinite;
+}
+
+@keyframes hourglass-turn {
+  0%,
+  40% {
+    transform: rotate(0deg);
+  }
+  90%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hourglass {
+    animation: none;
+  }
+}
+
 /* 登録済みの端末（設定画面） */
 .devices-section {
   margin-top: 16px;

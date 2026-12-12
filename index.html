@@ -416,6 +416,11 @@
       </div>
     </div>
 
+    <!-- Google ドライブとのやり取りやファイル作りを待つ間に出す、砂時計とメッセージ -->
+    <p id="loadingBanner" class="loading-banner" role="status" aria-live="polite" hidden>
+      <span class="hourglass" aria-hidden="true">⏳</span><span id="loadingBannerText"></span>
+    </p>
+
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

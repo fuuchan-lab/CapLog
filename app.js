@@ -176,6 +176,10 @@ const startDateInput = document.getElementById('startDateInput');
 const endDateInput = document.getElementById('endDateInput');
 const startCalendar = document.getElementById('startCalendar');
 const endCalendar = document.getElementById('endCalendar');
+const loadingBanner = document.getElementById('loadingBanner');
+const loadingBannerText = document.getElementById('loadingBannerText');
+// 待っている処理（メッセージのキー）。重なった時は、最後に始めたものを出す
+const busyTasks = [];
 
 const driveConfig = {
   folderName: 'CapLog',
@@ -235,19 +239,26 @@ const translations = {
     signInFirstAlert: '先にGoogleでログインしてください。',
     signInBeforeCaptureAlert: '記録を撮る前に、Googleでログインしてください。続けてログイン画面を開きます。ログイン後、もう一度ボタンを押してください。',
     saveFailedAlert: 'Google Driveへの保存に失敗しました。もう一度お試しください。',
-    savingToDrive: '保存中…',
+    busyLoading: 'Google ドライブから記録を読み込んでいます…',
+    busySaving: 'Google ドライブに保存しています。この画面のままお待ちください…',
+    busyUpdating: 'Google ドライブの記録を更新しています…',
+    busyDeleting: 'Google ドライブからファイルを削除しています…',
+    busyExportDrive: 'Google ドライブに書き出しています。この画面のままお待ちください…',
+    busyExportZip: 'ZIP を作っています。この画面のままお待ちください…',
+    busyDevices: 'Google ドライブから端末の一覧を読み込んでいます…',
+    busyRemoveDevice: '端末の登録を解除しています…',
     updateFailedAlert: 'Google Driveへの更新の反映に失敗しました。',
     deleteFailedAlert: 'Google Drive上のファイル削除に失敗しました。',
     themeTitle: '画面の配色', themeAuto: '自動（端末の設定に合わせる）', themeLight: 'ライト', themeDark: 'ダーク',
     exportTitle: 'データのエクスポート',
     exportHelp: '記録を Excel ファイル・写真・データ（JSON）にまとめて書き出します。Google Drive の CapLog フォルダーの中に書き出しごとのフォルダーを作って保存するか、この端末に ZIP でダウンロードできます。',
-    exportDrive: 'Google Drive に保存', exportDevice: 'この端末にダウンロード（ZIP）', exportBusy: '書き出し中…',
+    exportDrive: 'Google Drive に保存', exportDevice: 'この端末にダウンロード（ZIP）',
     exportNeedLogin: 'Google にログインすると使えます（右上の「ログイン」）。', exportNoRecords: '書き出す記録がまだありません。',
     exportDone: '保存しました: ', exportOpen: 'Google Drive で開く',
     exportFailed: '書き出せませんでした。通信状況とログイン状態を確認して、もう一度お試しください。',
     devicesTitle: '登録済みの端末（最大{max}台）',
     devicesHelp: 'この共有アカウントで使っている端末です。使わなくなった端末を解除すると、新しい端末を登録できます（解除した端末が保存した記録は残ります）。',
-    devicesLoad: '一覧を表示', devicesLoading: '読み込み中…', devicesCount: '{n} / {max} 台',
+    devicesLoad: '一覧を表示', devicesCount: '{n} / {max} 台',
     devicesThis: 'この端末', devicesOver: '上限外', devicesRegistered: '登録: {time}', devicesRemove: '解除',
     devicesConfirmRemove: '「{name}」の登録を解除しますか？（その端末は、枠が空いていれば次にログインした時に再び登録されます）',
     devicesNeedLogin: 'ログインすると表示できます。', devicesFailed: '読み込めませんでした。通信状況を確認してください。',
@@ -286,19 +297,26 @@ const translations = {
     signInFirstAlert: 'Please sign in with Google first.',
     signInBeforeCaptureAlert: 'Please sign in with Google before taking a record. We’ll open the sign-in screen now — press the button again once you’re signed in.',
     saveFailedAlert: 'Failed to save to Google Drive. Please try again.',
-    savingToDrive: 'Saving…',
+    busyLoading: 'Loading your records from Google Drive…',
+    busySaving: 'Saving to Google Drive. Please keep this screen open…',
+    busyUpdating: 'Updating the record in Google Drive…',
+    busyDeleting: 'Removing the files from Google Drive…',
+    busyExportDrive: 'Exporting to Google Drive. Please keep this screen open…',
+    busyExportZip: 'Creating the ZIP. Please keep this screen open…',
+    busyDevices: 'Loading the device list from Google Drive…',
+    busyRemoveDevice: 'Removing the device…',
     updateFailedAlert: 'Failed to sync the update to Google Drive.',
     deleteFailedAlert: 'Failed to remove the file from Google Drive.',
     themeTitle: 'Appearance', themeAuto: 'Auto (follow device)', themeLight: 'Light', themeDark: 'Dark',
     exportTitle: 'Export data',
     exportHelp: 'Bundles your records as an Excel file, photos and data (JSON). Save it to a new folder inside the CapLog folder in Google Drive, or download it to this device as a ZIP.',
-    exportDrive: 'Save to Google Drive', exportDevice: 'Download to this device (ZIP)', exportBusy: 'Exporting…',
+    exportDrive: 'Save to Google Drive', exportDevice: 'Download to this device (ZIP)',
     exportNeedLogin: 'Log in with Google to use this (the "Log in" button at the top right).', exportNoRecords: 'There are no records to export yet.',
     exportDone: 'Saved: ', exportOpen: 'Open in Google Drive',
     exportFailed: 'Export failed. Check your connection and login status, then try again.',
     devicesTitle: 'Registered devices (max {max})',
     devicesHelp: 'Devices using this shared account. Remove devices that are no longer used so new ones can register (records they saved are kept).',
-    devicesLoad: 'Show list', devicesLoading: 'Loading…', devicesCount: '{n} / {max} devices',
+    devicesLoad: 'Show list', devicesCount: '{n} / {max} devices',
     devicesThis: 'This device', devicesOver: 'Over limit', devicesRegistered: 'Registered {time}', devicesRemove: 'Remove',
     devicesConfirmRemove: 'Remove "{name}"? (If a slot is free, that device registers again the next time it logs in.)',
     devicesNeedLogin: 'Log in to see the list.', devicesFailed: 'Could not load. Check your connection.',
@@ -447,6 +465,7 @@ function applyTranslations() {
   document.querySelector('#helpCardTitle').textContent = t('helpTitle');
   document.querySelector('#helpCardSub').textContent = t('helpSubtitle');
   updateDeviceControls();
+  renderBusy();
   document.querySelector('#installSettingsTitle').textContent = t('installTitle');
   document.querySelector('#privacyPolicyLink').textContent = t('privacyPolicy');
   document.querySelector('#installDescription').textContent = t('installDescription');
@@ -1018,6 +1037,35 @@ async function fetchDriveUserAvatar() {
   }
 }
 
+/** 待つ処理を始める時に呼ぶ。砂時計とメッセージを出し、終わったら返り値の関数で消す（成功でも失敗でも） */
+function startBusy(messageKey) {
+  const task = { messageKey };
+  busyTasks.push(task);
+  renderBusy();
+  return () => {
+    const index = busyTasks.indexOf(task);
+    if (index >= 0) busyTasks.splice(index, 1);
+    renderBusy();
+  };
+}
+
+/** 待っている処理があれば砂時計とメッセージを出し、なければ隠す（言語を切り替えた時もここで書き直す） */
+function renderBusy() {
+  const task = busyTasks[busyTasks.length - 1];
+  loadingBanner.hidden = !task;
+  loadingBannerText.textContent = task ? t(task.messageKey) : '';
+}
+
+/** 処理の間だけ砂時計とメッセージを出す */
+async function withBusy(messageKey, fn) {
+  const done = startBusy(messageKey);
+  try {
+    return await fn();
+  } finally {
+    done();
+  }
+}
+
 function isDriveConfigured() {
   return Boolean(driveConfig.clientId) && driveConfig.clientId.trim() !== 'YOUR_GOOGLE_CLIENT_ID';
 }
@@ -1250,12 +1298,15 @@ async function connectToDrive(promptOverride = null) {
 
   try {
     await getDriveAccessToken(true, promptOverride);
-    driveFolderId = await ensureDriveFolder();
-    isGoogleLoggedIn = true;
-    localStorage.setItem(DRIVE_SESSION_KEY, '1');
-    await fetchDriveUserAvatar();
-    updateLoginState();
-    await registerDeviceAndLoad();
+    // ログインの画面が閉じてから、記録を読み終わるまで砂時計を出す
+    await withBusy('busyLoading', async () => {
+      driveFolderId = await ensureDriveFolder();
+      isGoogleLoggedIn = true;
+      localStorage.setItem(DRIVE_SESSION_KEY, '1');
+      await fetchDriveUserAvatar();
+      updateLoginState();
+      await registerDeviceAndLoad();
+    });
     return true;
   } catch {
     isGoogleLoggedIn = false;
@@ -1329,6 +1380,8 @@ function closeAccountModalView() {
 async function restoreDriveSession() {
   if (!isDriveConfigured() || localStorage.getItem(DRIVE_SESSION_KEY) !== '1') return;
 
+  // 前回のログインを使って開いた時も、記録を読み終わるまで砂時計を出す
+  const done = startBusy('busyLoading');
   try {
     // Reuse a still-valid token from a previous page load first; it works even
     // when the browser blocks the third-party cookies that silent GIS reauth
@@ -1348,6 +1401,8 @@ async function restoreDriveSession() {
     localStorage.removeItem(DRIVE_SESSION_KEY);
     clearStoredDriveAccessToken();
     updateLoginState();
+  } finally {
+    done();
   }
 }
 
@@ -1373,7 +1428,7 @@ async function saveRecordToDrive(event) {
   const id = Date.now();
 
   saveRecordButton.disabled = true;
-  saveRecordButton.textContent = t('savingToDrive');
+  const done = startBusy('busySaving');
 
   if (selectedPhotoSource === 'camera' && !selectedPhotoLocation) {
     // The page has been stable (showing the category/date fields) for a
@@ -1432,8 +1487,8 @@ async function saveRecordToDrive(event) {
   } catch {
     window.alert(t('saveFailedAlert'));
   } finally {
+    done();
     saveRecordButton.disabled = false;
-    saveRecordButton.textContent = t('saveDrive');
   }
 }
 
@@ -1605,6 +1660,7 @@ async function updateDetailRecord() {
   }
 
   if (isGoogleLoggedIn && activeDetailRecord.dataFileId) {
+    const done = startBusy('busyUpdating');
     try {
       // image と dataFileName は、ファイルに保存する内容から除くために取り出している
       const { image, dataFileId, dataFileName, ...persisted } = activeDetailRecord;
@@ -1615,6 +1671,8 @@ async function updateDetailRecord() {
       );
     } catch {
       window.alert(t('updateFailedAlert'));
+    } finally {
+      done();
     }
   }
 
@@ -1636,11 +1694,14 @@ async function deleteDetailRecord() {
   closeDetail();
 
   if (isGoogleLoggedIn && recordToDelete.dataFileId) {
+    const done = startBusy('busyDeleting');
     try {
       await trashDriveFile(recordToDelete.dataFileId);
       await trashDriveFile(recordToDelete.photoFileId);
     } catch {
       window.alert(t('deleteFailedAlert'));
+    } finally {
+      done();
     }
   }
 }
@@ -1839,8 +1900,8 @@ function updateDeviceControls() {
 
 async function loadDeviceList() {
   devicesLoadButton.disabled = true;
-  devicesLoadButton.textContent = t('devicesLoading');
   devicesStatus.textContent = '';
+  const done = startBusy('busyDevices');
   try {
     const devices = await window.LogDevices.listDevices(deviceApi, driveFolderId);
     devicesLoaded = true;
@@ -1852,6 +1913,8 @@ async function loadDeviceList() {
     devicesLoadButton.textContent = t('devicesLoad');
     devicesStatus.textContent = t('devicesFailed');
     devicesStatus.classList.add('error');
+  } finally {
+    done();
   }
 }
 
@@ -1907,13 +1970,21 @@ function renderDeviceList(devices) {
 
 async function removeDevice(device, name) {
   if (!window.confirm(fillIn(t('devicesConfirmRemove'), { name }))) return;
-  try {
-    await deviceApi.deleteFile(device.fileId);
-  } catch (error) {
-    console.error('[devices]', error);
-  }
-  // This device was over the limit: now that a slot may be free, try to register again (before redrawing the list).
-  if (isDeviceLimited && isGoogleLoggedIn) await registerDeviceAndLoad();
+  await withBusy('busyRemoveDevice', async () => {
+    try {
+      await deviceApi.deleteFile(device.fileId);
+    } catch (error) {
+      console.error('[devices]', error);
+    }
+    // This device was over the limit: now that a slot may be free, try to register again (before redrawing the list).
+    if (isDeviceLimited && isGoogleLoggedIn) {
+      try {
+        await withBusy('busyLoading', registerDeviceAndLoad);
+      } catch (error) {
+        console.error('[devices]', error);
+      }
+    }
+  });
   await loadDeviceList();
 }
 
@@ -1925,7 +1996,7 @@ function updateExportControls() {
   const canExport = isGoogleLoggedIn && records.length > 0 && !isExporting;
   exportDriveButton.disabled = !canExport;
   exportDeviceButton.disabled = !canExport;
-  exportDriveButton.textContent = isExporting ? t('exportBusy') : t('exportDrive');
+  exportDriveButton.textContent = t('exportDrive');
   exportNote.textContent = !isGoogleLoggedIn ? t('exportNeedLogin') : records.length === 0 ? t('exportNoRecords') : '';
 }
 
@@ -1978,6 +2049,7 @@ async function exportData(to) {
   isExporting = true;
   showExportStatus('');
   updateExportControls();
+  const done = startBusy(to === 'drive' ? 'busyExportDrive' : 'busyExportZip');
   try {
     const pkg = await window.LogExport.buildPackage({
       appName: driveConfig.folderName,
@@ -2015,6 +2087,7 @@ async function exportData(to) {
     console.error('[export]', error);
     showExportStatus(t('exportFailed'), { error: true });
   } finally {
+    done();
     isExporting = false;
     updateExportControls();
   }
