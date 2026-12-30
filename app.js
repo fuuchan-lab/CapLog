@@ -180,6 +180,8 @@ const loadingBanner = document.getElementById('loadingBanner');
 const loadingBannerText = document.getElementById('loadingBannerText');
 // 待っている処理（メッセージのキー）。重なった時は、最後に始めたものを出す
 const busyTasks = [];
+// 読み込みや保存の途中は、新しい版への切り替えを待つ（appver.js）
+window.appBusy = () => busyTasks.length > 0;
 
 const driveConfig = {
   folderName: 'CapLog',
